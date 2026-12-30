@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
       - name: Update counts, chart and latest three links
@@ -89,9 +89,9 @@ jobs:
                           print('Velog series:', len(page.rows))
                           return page.rows
                   except Exception as exc:
-                      print('Series unavailable:', type(exc).__name__)
+                      print('Series unavailable:', type(exc).__name__, getattr(exc, 'code', '-'))
                   try:
-                      feed = ET.fromstring(get('https://velog.io/rss/ahhnchangjun'))
+                      feed = ET.fromstring(get('https://v2.velog.io/rss/ahhnchangjun'))
                       rows = {}
                       for entry in reversed(feed.findall('./channel/item')):
                           item = review(entry.findtext('link', ''), entry.findtext('title', ''))
@@ -101,8 +101,8 @@ jobs:
                           print('Velog RSS fallback:', len(rows))
                           return rows
                   except Exception as exc:
-                      print('RSS unavailable:', type(exc).__name__)
-                  time.sleep(4 * (attempt + 1))
+                      print('RSS unavailable:', type(exc).__name__, getattr(exc, 'code', '-'))
+                  time.sleep(2)
               raise RuntimeError('Velog unavailable. Existing reviews preserved.')
 
           def topic(title):
