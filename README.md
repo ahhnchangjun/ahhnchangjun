@@ -13,11 +13,3 @@ I began my master’s studies in Artificial Intelligence at Ajou University and 
 [![Continual Learning 20, Representation Alignment 19, Vision-Language Models 15, Computer Vision 3](./reviews.svg)](https://ahhnchangjun.github.io/ahhnchangjun/)
 
 [Read the reviews on Velog](https://velog.io/@ahhnchangjun/series/Paper-Review) · One primary topic per paper · Dec 30, 2026
-
-<!-- latest:start -->
-### Latest Paper Reviews
-
-- [Kernel-based Unsupervised Embedding Alignment for Enhanced Visual Representation in Vision-language Models (ICML 2025)](https://velog.io/@ahhnchangjun/Paper-review-Kernel-based-Unsupervised-Embedding-Alignment-for-Enhanced-Visual-Representation-in-Vision-language-Models-ICML-2025)
-- [Plug-and-Play Compositionality for Boosting Continual Learning with Foundation Models (ICLR 2026)](https://velog.io/@ahhnchangjun/Paper-review-Plug-and-Play-Compositionality-for-Boosting-Continual-Learning-with-Foundation-Models-ICLR-2026)
-- [Proxy3D: Efficient 3D Representations for Vision-Language Models via Semantic Clustering and Alignment (CVPR 2026)](https://velog.io/@ahhnchangjun/Paper-review-Proxy3D-Efficient-3D-Representations-for-Vision-Language-Models-via-Semantic-Clustering-and-Alignment-CVPR-2026)
-<!-- latest:end -->
