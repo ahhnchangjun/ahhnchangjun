@@ -1,43 +1,13 @@
-![header](https://capsule-render.vercel.app/api?type=waving&color=53B8EC&height=180&text=Changjun%20Ahn&fontAlign=50&fontAlignY=40&fontSize=40&fontColor=ffffff&desc=Korea%20University%20%7C%20EE&descAlign=50&descAlignY=60&descSize=18)
+# Changjun Ahn · 안창준
 
-<div align="center">
+**Continual Learning · Multi-Modal Models · Vision-Language Models**
 
-<a href="https://hits.seeyoufarm.com">
-  <img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2Fahhnchangjun&count_bg=%2353B8EC&title_bg=%23555555&title=visits&edge_flat=false"/>
-</a>
+I study how vision-language models can learn new classes without forgetting earlier ones. I earned my M.S. in Electrical and Electronic Engineering at Korea University, advised by Prof. Wonjun Hwang.
 
-<br/><br/>
+[**CV & Publications**](https://ahhnchangjun.github.io/ahhnchangjun/)　·　[Velog](https://velog.io/@ahhnchangjun/posts)　·　[LinkedIn](https://www.linkedin.com/in/%EC%B0%BD%EC%A4%80-%EC%95%88-537a262a0/)　·　[Email](mailto:ahhnchangjun@korea.ac.kr)
 
-## About Me
+### Paper reviews · 57
 
-I am a researcher in the **Department of Electrical and Electronic Engineering** at **Korea University**.  
-My research focuses on enabling deep learning models to learn continuously and robustly in the real world.
+[![Continual Learning 20, Representation Alignment 19, Vision-Language Models 15, Computer Vision 3](./reviews.svg)](https://ahhnchangjun.github.io/ahhnchangjun/)
 
-<br/>
-
-## Research Interests
-
-![Continual Learning](https://img.shields.io/badge/Continual%20Learning-53B8EC?style=for-the-badge)
-![Knowledge Distillation](https://img.shields.io/badge/Knowledge%20Distillation-4A90D9?style=for-the-badge)
-![Classification](https://img.shields.io/badge/Classification-3A7BD5?style=for-the-badge)
-![Test-Time Adaptation](https://img.shields.io/badge/Test--Time%20Adaptation-2E64C8?style=for-the-badge)
-
-<br/>
-
-## Skills
-
-[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=Python&logoColor=white)](https://www.python.org/)
-[![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://www.linux.org/)
-[![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
-
-<br/>
-
-## Contact
-
-[![Gmail](https://img.shields.io/badge/qkqk1009@gmail.com-D14836?style=flat-square&logo=Gmail&logoColor=white)](mailto:qkqk1009@gmail.com)
-[![Korea Univ](https://img.shields.io/badge/ahhnchangjun@korea.ac.kr-BE0000?style=flat-square&logo=Gmail&logoColor=white)](mailto:ahhnchangjun@korea.ac.kr)
-
-</div>
-
-![footer](https://capsule-render.vercel.app/api?type=waving&color=53B8EC&height=100&section=footer)
+[Read the reviews on Velog](https://velog.io/@ahhnchangjun/series/Paper-Review) · One primary topic per paper · Dec 30, 2026
