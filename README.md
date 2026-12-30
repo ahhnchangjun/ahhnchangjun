@@ -2,7 +2,7 @@
 
 **Continual Learning · Multi-Modal Models · Vision-Language Models · Knowledge Distillation**
 
-I earned my M.S. in Electrical and Electronic Engineering at Korea University after transferring from Ajou University. Prof. Wonjun Hwang supervised my graduate research at both universities. I received my B.S. from Hanbat National University in 2024.
+I began my master’s studies in Artificial Intelligence at Ajou University and transferred to Korea University, where I earned my M.S. in Electrical and Electronic Engineering. Prof. Wonjun Hwang supervised my graduate research at both universities. I received my B.S. from Hanbat National University in 2024.
 
 [**CV & Publications**](https://ahhnchangjun.github.io/ahhnchangjun/)　·　[Velog](https://velog.io/@ahhnchangjun/posts)　·　[LinkedIn](https://www.linkedin.com/in/ahhnchangjun/)　·　[OpenReview](https://openreview.net/profile?id=~Changjun_Ahn1)　·　[Email](mailto:ahhnchangjun@korea.ac.kr)
 
