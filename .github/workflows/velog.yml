@@ -1,0 +1,201 @@
+name: Sync Velog reviews
+on:
+  schedule:
+    - cron: '0 15 * * *'  # 00:00 Asia/Seoul
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/velog.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: velog-sync
+  cancel-in-progress: false
+
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update counts, chart and latest three links
+        shell: python
+        run: |
+          """Sync the public Velog Paper Review series. Existing topic assignments take priority."""
+          from datetime import datetime
+          from html import escape, unescape
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin, unquote, quote
+          from urllib.request import Request, urlopen
+          from zoneinfo import ZoneInfo
+          import re
+          import time
+          import xml.etree.ElementTree as ET
+
+          base = 'https://velog.io/@ahhnchangjun/'
+          series = base + 'series/Paper-Review'
+          prefix = re.compile(r'^\[paper\s*review\]\s*', re.I)
+          topics = ['Continual Learning', 'Representation Alignment', 'Vision-Language Models', 'Computer Vision']
+
+          def review(link, title):
+              url = urljoin(base, link).split('?')[0].split('#')[0].rstrip('/')
+              if not url.startswith(base) or not prefix.match(title.strip()):
+                  return None
+              slug = unquote(url[len(base):])
+              title = ' '.join(prefix.sub('', title.strip()).split())
+              if not title or '/' in slug or slug in ('', '.', '..') or len(title) > 600:
+                  return None
+              return base + quote(slug, safe='-._~'), title
+
+          class Series(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.rows = {}
+                  self.link = None
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      self.link = dict(attrs).get('href')
+                      self.text = []
+
+              def handle_data(self, data):
+                  if self.link:
+                      self.text.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag == 'a' and self.link:
+                      item = review(self.link, ''.join(self.text))
+                      if item:
+                          self.rows[item[0]] = item[1]
+                      self.link = None
+
+          def get(url):
+              req = Request(url, headers={'User-Agent': 'ChangjunAhn-PaperReviews/1.0'})
+              with urlopen(req, timeout=25) as response:
+                  return response.read(16000000)
+
+          def fetch():
+              for attempt in range(3):
+                  try:
+                      page = Series()
+                      page.feed(get(series).decode())
+                      if len(page.rows) >= 57:
+                          print('Velog series:', len(page.rows))
+                          return page.rows
+                  except Exception as exc:
+                      print('Series unavailable:', type(exc).__name__)
+                  try:
+                      feed = ET.fromstring(get('https://velog.io/rss/ahhnchangjun'))
+                      rows = {}
+                      for entry in reversed(feed.findall('./channel/item')):
+                          item = review(entry.findtext('link', ''), entry.findtext('title', ''))
+                          if item:
+                              rows[item[0]] = item[1]
+                      if len(rows) >= 3:
+                          print('Velog RSS fallback:', len(rows))
+                          return rows
+                  except Exception as exc:
+                      print('RSS unavailable:', type(exc).__name__)
+                  time.sleep(4 * (attempt + 1))
+              raise RuntimeError('Velog unavailable. Existing reviews preserved.')
+
+          def topic(title):
+              if re.search(r'continual|incremental|forgetting|lifelong|catastrophic', title, re.I):
+                  return topics[0]
+              if re.search(r'align|modality gap|stitching|cross.modal|contrastive|image.text', title, re.I):
+                  return topics[1]
+              if re.search(r'vlm|mllm|language|multimodal|reasoning|grounding|clip|visual question|video understanding', title, re.I):
+                  return topics[2]
+              return topics[3]
+
+          def sync(rows):
+              cv, readme, chart = map(Path, ('docs/index.html', 'README.md', 'reviews.svg'))
+              site = cv.read_text()
+              md = readme.read_text()
+              svg = chart.read_text()
+              lists = {k: {} for k in topics}
+              seen = {}
+              for k, group in re.findall(r'<ol hidden data-list="([^"]+)">(.*?)</ol>', site, re.S):
+                  for url, title in re.findall(r'<li><a href="([^"]+)">(.*?)</a></li>', group):
+                      lists[k][unescape(url)] = unescape(title)
+                      seen[unquote(unescape(url))] = k
+              if len(seen) < 57 or not all(lists.values()):
+                  raise ValueError('Unexpected CV layout')
+              for url, title in rows.items():
+                  key = unquote(url)
+                  if key not in seen:
+                      k = topic(title)
+                      lists[k] = {url: title, **lists[k]}
+                      seen[key] = k
+              counts = {k: len(v) for k,v in lists.items()}
+              total, peak = sum(counts.values()), max(counts.values())
+              if total != len(seen):
+                  raise ValueError('Duplicate entries')
+              print('Review totals:', counts)
+              # Only edit the existing review section; all link titles are escaped.
+              start = site.index('<section class="reviews web">')
+              end = site.index('</section>', start)
+              section = site[start:end]
+              if f'Paper reviews <span>{total}</span>' not in section:
+                  section = re.sub(r'Paper reviews <span>\d+</span>', f'Paper reviews <span>{total}</span>', section)
+                  for k, n in counts.items():
+                      items = ''.join(f'<li><a href="{escape(u)}">{escape(t)}</a></li>' for u,t in lists[k].items())
+                      section = re.sub(f'<ol hidden data-list="{k}">.*?</ol>', lambda m: f'<ol hidden data-list="{k}">{items}</ol>', section, flags=re.S)
+                      button = f'<button aria-expanded="false" data-field="{k}"><span>{k}</span><i><em style="width:{100*n/peak:.2f}%"></em></i><b>{n}</b></button>'
+                      section = re.sub(f'<button aria-expanded="false" data-field="{k}">.*?</button>', button, section)
+                  now = datetime.now(ZoneInfo('Asia/Seoul'))
+                  section = re.sub(r'Velog ↗</a> · .*? · One primary', 'Velog ↗</a> · ' + now.strftime('%d %b %Y') + ' · One primary', section)
+                  md = re.sub(r'One primary topic per paper · [A-Z][a-z]+ \d+, \d{4}', 'One primary topic per paper · ' + now.strftime('%b %d, %Y'), md)
+                  site = site[:start] + section + site[end:]
+              for k, n in counts.items():
+                  pattern = rf'({k}</text>.*?<rect class="bar".*?width=")[\d.]+(".*?text-anchor="end">)\d+</text>'
+                  svg, updated = re.subn(pattern, lambda m: m[1] + str(round(420*n/peak)) + m[2] + str(n) + '</text>', svg)
+                  if updated != 1:
+                      raise ValueError('Unexpected SVG layout')
+              md = re.sub(r'### Paper reviews · \d+', f'### Paper reviews · {total}', md)
+              label = ', '.join(f'{k} {n}' for k,n in counts.items())
+              md = re.sub(r'!\[.*?\]\(\./reviews.svg\)', f'![{label}](./reviews.svg)', md)
+              latest = ['### Latest Paper Reviews', '']
+              for url, title in list(rows.items())[-3:][::-1]:
+                  text = re.sub(r'([\\\[\]*_`])', lambda m: chr(92)+m[1], escape(title, quote=False))
+                  latest.append(f'- [{text}]({url})')
+              block = '<!-- latest:start -->\n' + '\n'.join(latest) + '\n<!-- latest:end -->'
+              if '<!-- latest:start -->' in md:
+                  md, n = re.subn('<!-- latest:start -->.*?<!-- latest:end -->', lambda m: block, md, flags=re.S)
+                  if n != 1:
+                      raise ValueError('Invalid README markers')
+              else:
+                  md = md.rstrip() + '\n\n' + block + '\n'
+              if '](./reviews.svg)' not in md or '### Latest Paper Reviews' not in md:
+                  raise ValueError('Missing README sections')
+              cv.write_text(site)
+              chart.write_text(svg)
+              readme.write_text(md)
+
+          if __name__ == '__main__':
+              sync(fetch())
+
+      - name: Publish only changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- README.md docs/index.html reviews.svg
+          if git diff --cached --quiet; then
+            echo 'Already up to date'
+            exit 0
+          fi
+          rebuild=false
+          git diff --cached --quiet -- docs/index.html || rebuild=true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync Velog paper reviews'
+          git push origin HEAD:main
+          if [ "$rebuild" = true ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
