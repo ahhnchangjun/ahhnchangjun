@@ -8,8 +8,8 @@ I began my master’s studies in Artificial Intelligence at Ajou University and 
 
 [**CV & Publications**](https://ahhnchangjun.github.io/ahhnchangjun/)　·　[Velog](https://velog.io/@ahhnchangjun/posts)　·　[LinkedIn](https://www.linkedin.com/in/ahhnchangjun/)　·　[OpenReview](https://openreview.net/profile?id=~Changjun_Ahn1)　·　[Email](mailto:ahhnchangjun@korea.ac.kr)
 
-### Paper reviews · 57
+### Paper reviews · 58
 
-[![Continual Learning 20, Representation Alignment 19, Vision-Language Models 15, Computer Vision 3](./reviews.svg)](https://ahhnchangjun.github.io/ahhnchangjun/)
+[![Continual Learning 21, Representation Alignment 19, Vision-Language Models 15, Computer Vision 3](./reviews.svg)](https://ahhnchangjun.github.io/ahhnchangjun/)
 
-[Read the reviews on Velog](https://velog.io/@ahhnchangjun/series/Paper-Review) · One primary topic per paper · Dec 30, 2026
+[Read the reviews on Velog](https://velog.io/@ahhnchangjun/series/Paper-Review) · One primary topic per paper · Jan 01, 2027
